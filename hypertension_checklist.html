@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高血圧外来チェックリスト</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F4F0;
+  --surface:#FFFFFF;
+  --surface2:#F0EFE9;
+  --border:#E0DED6;
+  --border2:#C8C6BC;
+  --text:#1A1916;
+  --text2:#5A5850;
+  --text3:#8A8878;
+  --accent:#2D6A4F;
+  --accent-light:#D8EFE5;
+  --accent-mid:#52B788;
+  --warn:#C44B4B;
+  --warn-light:#FBE8E8;
+  --amber:#9A6B1A;
+  --amber-light:#FDF3DC;
+  --blue:#1A4E7A;
+  --blue-light:#E6F0FA;
+  --purple:#5E3F8A;
+  --purple-light:#EDE8F5;
+  --radius:8px;
+  --radius-lg:12px;
+}
+
+html,body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* LAYOUT */
+.app{max-width:900px;margin:0 auto;padding:1.5rem 1rem 4rem}
+.app-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap}
+.app-title{font-size:20px;font-weight:700;color:var(--text);letter-spacing:-0.02em}
+.app-sub{font-size:11px;color:var(--text3);margin-top:3px;font-weight:400}
+.btn-reset{background:var(--warn);color:#fff;border:none;padding:8px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:opacity 0.15s;flex-shrink:0}
+.btn-reset:hover{opacity:0.85}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--surface2);border-radius:var(--radius-lg);padding:4px;margin-bottom:1.25rem;overflow-x:auto}
+.tab{flex:1;min-width:72px;padding:7px 6px;text-align:center;font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);background:transparent;border:none;border-radius:var(--radius);transition:all 0.15s;font-family:inherit;white-space:nowrap}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.tab:hover:not(.active){color:var(--text);background:rgba(255,255,255,0.5)}
+
+/* SECTIONS */
+.section{margin-bottom:1.25rem}
+.sec-head{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.6rem;padding-left:2px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.125rem;margin-bottom:0.75rem}
+
+/* PATIENT INFO */
+.patient-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.field-group{display:flex;flex-direction:column;gap:4px}
+.field-label{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em}
+.field-input{padding:8px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:14px;font-family:inherit;color:var(--text);background:var(--surface2);width:100%;transition:border-color 0.15s}
+.field-input:focus{outline:none;border-color:var(--accent-mid);background:#fff}
+.select-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235A5850' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+
+/* BP INPUT */
+.bp-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.bp-card{background:var(--surface2);border-radius:var(--radius);padding:0.875rem 1rem}
+.bp-card-title{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.625rem}
+.bp-row{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.bp-label{font-size:12px;color:var(--text2);min-width:32px}
+.bp-input{width:70px;padding:6px 8px;border:1px solid var(--border2);border-radius:6px;font-size:15px;font-family:'JetBrains Mono',monospace;font-weight:600;text-align:center;color:var(--text);background:#fff;transition:border-color 0.15s}
+.bp-input:focus{outline:none;border-color:var(--accent-mid)}
+.bp-unit{font-size:11px;color:var(--text3)}
+.bp-result{margin-top:8px;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:500}
+.bp-normal{background:var(--accent-light);color:var(--accent)}
+.bp-stage1{background:var(--amber-light);color:var(--amber)}
+.bp-stage2{background:var(--warn-light);color:var(--warn)}
+.bp-avg-hint{font-size:11px;color:var(--text3);margin-top:4px}
+.bp-days-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.bp-day-label{font-size:11px;color:var(--text3);text-align:center;margin-bottom:2px}
+.bp-day-inputs{display:flex;align-items:center;gap:3px;justify-content:center}
+.bp-day-input{width:48px;padding:4px 5px;border:1px solid var(--border2);border-radius:5px;font-size:13px;font-family:'JetBrains Mono',monospace;font-weight:600;text-align:center;color:var(--text);background:#fff}
+.bp-day-input:focus{outline:none;border-color:var(--accent-mid)}
+.bp-slash{font-size:13px;color:var(--text3);font-weight:400}
+
+/* DRUG RECOMMENDATION */
+.drug-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.drug-card{border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;position:relative;transition:border-color 0.2s,box-shadow 0.2s}
+.drug-card.recommended{border-color:var(--accent-mid);box-shadow:0 0 0 2px var(--accent-light)}
+.drug-card.consider{border-color:#C8A63A;box-shadow:0 0 0 2px var(--amber-light)}
+.drug-card.caution{border-color:var(--warn);box-shadow:0 0 0 2px var(--warn-light)}
+.drug-card-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.drug-card-detail{font-size:11px;color:var(--text2);line-height:1.5}
+.drug-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;display:inline-block;margin-bottom:5px}
+.badge-rec{background:var(--accent-light);color:var(--accent)}
+.badge-con{background:var(--amber-light);color:var(--amber)}
+.badge-cau{background:var(--warn-light);color:var(--warn)}
+.badge-neu{background:var(--surface2);color:var(--text2)}
+
+/* CHECKLIST ITEMS */
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);margin-bottom:6px;cursor:pointer;transition:all 0.15s}
+.check-item:hover{border-color:var(--border2)}
+.check-item.checked{border-color:var(--accent-mid);background:var(--accent-light)}
+.check-cb{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;margin-top:1px;position:relative;transition:all 0.15s;background:#fff}
+.check-item.checked .check-cb{background:var(--accent);border-color:var(--accent)}
+.check-item.checked .check-cb::after{content:'';position:absolute;top:2px;left:5px;width:5px;height:8px;border:2px solid #fff;border-top:none;border-left:none;transform:rotate(45deg)}
+.check-body{flex:1;min-width:0}
+.check-label{font-size:13px;color:var(--text);line-height:1.4}
+.check-note{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.4}
+.check-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.tag-jsh{background:#E1F5EE;color:#0F6E56}
+.tag-aha{background:var(--blue-light);color:var(--blue)}
+.tag-both{background:var(--purple-light);color:var(--purple)}
+.tag-new{background:#FFF3CD;color:#7A5C00}
+
+/* ALERT BOXES */
+.alert-warn{background:var(--warn-light);border:1px solid #E8A0A0;border-radius:var(--radius);padding:8px 11px;font-size:12px;color:#8B2020;margin-bottom:6px;line-height:1.5}
+.alert-amber{background:var(--amber-light);border:1px solid #D4B060;border-radius:var(--radius);padding:8px 11px;font-size:12px;color:var(--amber);margin-bottom:6px;line-height:1.5}
+.alert-info{background:var(--blue-light);border:1px solid #9AC0E0;border-radius:var(--radius);padding:8px 11px;font-size:12px;color:var(--blue);margin-bottom:6px;line-height:1.5}
+.alert-green{background:var(--accent-light);border:1px solid #80CFA8;border-radius:var(--radius);padding:8px 11px;font-size:12px;color:var(--accent);margin-bottom:6px;line-height:1.5}
+
+/* PROGRESS */
+.progress-wrap{margin-bottom:1rem}
+.progress-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:4px}
+.progress-bar{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent-mid);border-radius:3px;transition:width 0.3s}
+
+/* CHART OUTPUT */
+.chart-output{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.125rem}
+.chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;gap:0.75rem;flex-wrap:wrap}
+.chart-title{font-size:13px;font-weight:700;color:var(--text)}
+.btn-copy{background:var(--accent);color:#fff;border:none;padding:7px 16px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:opacity 0.15s}
+.btn-copy:hover{opacity:0.85}
+.btn-copy.copied{background:var(--accent-mid)}
+.chart-text{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;color:var(--text);background:var(--surface2);border-radius:var(--radius);padding:1rem;white-space:pre-wrap;word-break:break-word;border:1px solid var(--border);min-height:120px}
+
+/* COMPARISON TABLE */
+.cmp-table{width:100%;border-collapse:collapse;font-size:12px}
+.cmp-table th{padding:8px 10px;text-align:left;font-weight:700;background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.cmp-table td{padding:7px 10px;border:1px solid var(--border);vertical-align:top;color:var(--text);line-height:1.5}
+.cmp-table tr:nth-child(even) td{background:var(--surface2)}
+
+/* HIDDEN */
+.hidden{display:none}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:600px){.two-col,.patient-grid,.bp-grid,.bp-days-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="app-header">
+    <div>
+      <div class="app-title">高血圧外来チェックリスト</div>
+      <div class="app-sub">JSH 2025 ／ AHA/ACC 2025 両ガイドライン準拠　—　カルテ出力対応版</div>
+    </div>
+    <button class="btn-reset" onclick="resetAll()">🔄 次の患者（リセット）</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('patient')">患者情報・血圧</button>
+    <button class="tab" onclick="switchTab('drug')">治療薬推奨</button>
+    <button class="tab" onclick="switchTab('assess')">評価・診断</button>
+    <button class="tab" onclick="switchTab('life')">生活指導</button>
+    <button class="tab" onclick="switchTab('comorbid')">合併症別</button>
+    <button class="tab" onclick="switchTab('compare')">日米比較</button>
+    <button class="tab" onclick="switchTab('output')">📋 カルテ出力</button>
+  </div>
+
+  <!-- ===== TAB: PATIENT ===== -->
+  <div id="tab-patient">
+
+    <div class="section">
+      <div class="sec-head">患者基本情報</div>
+      <div class="card">
+        <div class="patient-grid">
+          <div class="field-group">
+            <div class="field-label">年齢</div>
+            <input type="number" class="field-input" id="pt-age" placeholder="例：65" min="18" max="110" oninput="updateAll()">
+          </div>
+          <div class="field-group">
+            <div class="field-label">性別</div>
+            <select class="field-input select-input" id="pt-sex" onchange="updateAll()">
+              <option value="">選択してください</option>
+              <option value="男性">男性</option>
+              <option value="女性">女性</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-label">主な合併症</div>
+            <select class="field-input select-input" id="pt-comorbid" onchange="updateAll()">
+              <option value="none">なし</option>
+              <option value="dm">糖尿病（DM）</option>
+              <option value="ckd">慢性腎臓病（CKD）</option>
+              <option value="hf">心不全（HF）</option>
+              <option value="cad">冠動脈疾患（CAD）</option>
+              <option value="af">心房細動（AF）</option>
+              <option value="aso">末梢動脈疾患（ASO）</option>
+              <option value="stroke">脳卒中後</option>
+              <option value="preg">妊娠</option>
+              <option value="asthma">喘息</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-label">eGFR（参考）</div>
+            <input type="number" class="field-input" id="pt-egfr" placeholder="例：72" min="1" max="150" oninput="updateAll()">
+          </div>
+        </div>
+        <div style="margin-top:0.75rem">
+          <div class="field-label" style="margin-bottom:4px">備考（自由入力）</div>
+          <input type="text" class="field-input" id="pt-memo" placeholder="例：内服アドヒアランス不良、白衣高血圧の疑いあり" oninput="updateAll()" style="width:100%">
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">血圧記録</div>
+      <div class="bp-grid">
+
+        <!-- 診察室血圧 -->
+        <div class="card" style="padding:1rem">
+          <div class="bp-card-title">🏥 診察室血圧（本日）</div>
+          <div class="bp-row" style="margin-bottom:4px">
+            <input type="number" class="bp-input" id="clinic-s1" placeholder="SBP" oninput="updateAll()">
+            <span class="bp-slash">/</span>
+            <input type="number" class="bp-input" id="clinic-d1" placeholder="DBP" oninput="updateAll()">
+            <span class="bp-unit">mmHg</span>
+          </div>
+          <div id="clinic-avg-result" class="bp-result bp-normal" style="display:none;margin-top:6px"></div>
+          <div class="bp-avg-hint" style="margin-top:6px">安静5分後・上腕式で測定</div>
+        </div>
+
+        <!-- 家庭血圧 -->
+        <div class="card" style="padding:1rem">
+          <div class="bp-card-title">🏠 家庭血圧（平均）</div>
+          <div class="bp-row" style="margin-bottom:4px">
+            <input type="number" class="bp-input" id="home-avg-s" placeholder="SBP" oninput="updateAll()">
+            <span class="bp-slash">/</span>
+            <input type="number" class="bp-input" id="home-avg-d" placeholder="DBP" oninput="updateAll()">
+            <span class="bp-unit">mmHg</span>
+          </div>
+          <div id="home-avg-result" class="bp-result bp-normal" style="display:none;margin-top:6px"></div>
+          <div class="bp-avg-hint" style="margin-top:6px">JSH目標 &lt;125/75 ／ AHA目標 &lt;130/80 mmHg</div>
+        </div>
+
+      </div>
+
+      <!-- BP Stage display -->
+      <div class="card" id="bp-stage-card" style="display:none">
+        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px">📊 血圧ステージ判定</div>
+        <div id="bp-stage-detail" style="font-size:13px;line-height:1.8;color:var(--text)"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ===== TAB: DRUG ===== -->
+  <div id="tab-drug" class="hidden">
+    <div class="section">
+      <div class="sec-head">治療方針の目安</div>
+      <div id="drug-strategy-box" class="alert-info">患者情報・血圧を入力すると治療方針が表示されます</div>
+    </div>
+    <div class="section">
+      <div class="sec-head">推奨降圧薬（合併症別）</div>
+      <div id="drug-grid" class="drug-grid">
+        <!-- JS generated -->
+      </div>
+    </div>
+    <div class="section">
+      <div class="sec-head">禁忌・注意事項</div>
+      <div id="drug-warnings"></div>
+    </div>
+    <div class="section">
+      <div class="sec-head">降圧薬クイックリファレンス</div>
+      <div class="card">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <tr style="background:var(--surface2)">
+            <th style="padding:6px 8px;text-align:left;border:1px solid var(--border);color:var(--text2)">分類</th>
+            <th style="padding:6px 8px;text-align:left;border:1px solid var(--border);color:var(--text2)">代表薬・用量</th>
+            <th style="padding:6px 8px;text-align:left;border:1px solid var(--border);color:var(--text2)">特記事項</th>
+          </tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);font-weight:500">CCB (DHP)</td><td style="padding:6px 8px;border:1px solid var(--border)">アムロジピン 2.5〜10 mg</td><td style="padding:6px 8px;border:1px solid var(--border);color:var(--text2)">浮腫あり（細動脈＞細静脈拡張差）</td></tr>
+          <tr style="background:var(--surface2)"><td style="padding:6px 8px;border:1px solid var(--border);font-weight:500">CCB (非DHP)</td><td style="padding:6px 8px;border:1px solid var(--border)">ジルチアゼム、ベラパミル</td><td style="padding:6px 8px;border:1px solid var(--border);color:var(--text2)">CHF・Ⅱ度以上AVb・SSS 禁忌</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);font-weight:500">ACEI</td><td style="padding:6px 8px;border:1px solid var(--border)">エナラプリル 5〜10 mg</td><td style="padding:6px 8px;border:1px solid var(--border);color:var(--text2)">空咳あり。CAD/DM/CKDで予後改善強い</td></tr>
+          <tr style="background:var(--surface2)"><td style="padding:6px 8px;border:1px solid var(--border);font-weight:500">ARB</td><td style="padding:6px 8px;border:1px solid var(--border)">ロサルタン、テルミサルタン等</td><td style="padding:6px 8px;border:1px solid var(--border);color:var(--text2)">妊婦禁忌。空咳少ない</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);font-weight:500">サイアザイド</td><td style="padding:6px 8px;border:1px solid var(--border)">トリクロルメチアジド 0.5〜1 mg<br>HCTZ 6.25〜12.5 mg</td><td style="padding:6px 8px;border:1px solid var(--border);color:var(--text2)">eGFR&lt;30で効果↓ → ループへ</td></tr>
+          <tr style="background:var(--surface2)"><td style="padding:6px 8px;border:1px solid var(--border);font-weight:500">βブロッカー</td><td style="padding:6px 8px;border:1px solid var(--border)">ビソプロロール 2.5〜10 mg<br>カルベジロール 10〜20 mg</td><td style="padding:6px 8px;border:1px solid var(--border);color:var(--text2)">心疾患・頻脈に。喘息ならビソプロロール高選択</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);font-weight:500">MRA</td><td style="padding:6px 8px;border:1px solid var(--border)">スピロノラクトン 25〜50 mg<br>エプレレノン（用量：HF/HTN異なる）</td><td style="padding:6px 8px;border:1px solid var(--border);color:var(--text2)">エプレレノン：中等度腎障害+蛋白尿DM禁忌。高K注意</td></tr>
+          <tr style="background:var(--surface2)"><td style="padding:6px 8px;border:1px solid var(--border);font-weight:500">ARNI</td><td style="padding:6px 8px;border:1px solid var(--border)">サクビトリル/バルサルタン</td><td style="padding:6px 8px;border:1px solid var(--border);color:var(--text2)">HFrEFで積極使用。高血圧単独では第1選択外（JSH）</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);font-weight:500">ループ利尿薬</td><td style="padding:6px 8px;border:1px solid var(--border)">フロセミド 20〜40 mg</td><td style="padding:6px 8px;border:1px solid var(--border);color:var(--text2)">eGFR&lt;30 / 心不全に。電解質に注意</td></tr>
+          <tr style="background:var(--surface2)"><td style="padding:6px 8px;border:1px solid var(--border);font-weight:500">妊婦用</td><td style="padding:6px 8px;border:1px solid var(--border)">ラベタロール / メチルドパ / ニフェジピン徐放</td><td style="padding:6px 8px;border:1px solid var(--border);color:var(--text2)">メチルドパ：プロラクチン↑。ACEI/ARB/MRA/ニトロプルシド禁忌</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: ASSESS ===== -->
+  <div id="tab-assess" class="hidden">
+    <div class="progress-wrap">
+      <div class="progress-meta"><span id="prog-assess-lbl">0 / 0 完了</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-assess" style="width:0%"></div></div>
+    </div>
+    <div class="alert-info">診断基準：診察室血圧 ≥130/80 mmHg（AHA Stage 1 / JSH 高血圧）。必ず2回以上・2来院以上で確認。</div>
+    <div style="height:8px"></div>
+
+    <div class="section">
+      <div class="sec-head">血圧測定の質</div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">安静5分後、上腕式自動血圧計で2〜3回測定・平均を記録</div><div class="check-note">カフレス機器（スマートウォッチ等）は不可（AHA 2025）</div><div class="check-tags"><span class="tag tag-both">AHA／JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">家庭血圧の測定・記録を確認（起床後・就寝前の2回）</div><div class="check-note">JSH目標 &lt;125/75 ／ AHA目標 &lt;130/80 mmHg</div><div class="check-tags"><span class="tag tag-jsh">JSH重視</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">白衣高血圧・仮面高血圧を疑う場合：ABPM / 家庭血圧で確認</div><div class="check-note">診察室と家庭血圧に乖離がある場合に精査</div><div class="check-tags"><span class="tag tag-both">AHA／JSH</span></div></div></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">初診時検査（必須）</div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">基本血液：Na / K / Cr / eGFR / 血糖 / HbA1c / 脂質</div><div class="check-note">ACEI/ARB開始後2〜4週でK・腎機能再確認</div><div class="check-tags"><span class="tag tag-both">AHA／JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">尿アルブミン/クレアチニン比（UACR）— 全高血圧患者に必須</div><div class="check-note">2025 AHA新規：2017ではオプション→全例必須に格上げ</div><div class="check-tags"><span class="tag tag-aha">AHA新規</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">心電図（LVH・不整脈確認）</div><div class="check-note">必要に応じて心エコーも</div><div class="check-tags"><span class="tag tag-both">AHA／JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">CVDリスク評価：AHA→PREVENTスコア（10年リスク閾値7.5%）</div><div class="check-note">PREVENT：旧Pooled Cohort Equations（閾値10%）より多様な集団に対応。eGFR・スタチン使用を加味</div><div class="check-tags"><span class="tag tag-aha">AHA：PREVENT新採用</span></div></div></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">二次性高血圧スクリーニング（該当者）</div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">治療抵抗性・若年・突然発症 → 二次性を積極的に検索</div><div class="check-note">原発性アルドステロン症スクリーニング：MRA以外の降圧薬は継続したままARR測定可（AHA 2025新勧告）</div><div class="check-tags"><span class="tag tag-aha">AHA新規</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">起立性低血圧（OH）のアセスメント：高齢者・強化療法時に確認</div><div class="check-note">無症候性OHでも目標SBP &lt;130継続は合理的（AHA）。症候性OHは精査・慎重調整</div><div class="check-tags"><span class="tag tag-aha">AHA新規</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: LIFE ===== -->
+  <div id="tab-life" class="hidden">
+    <div class="progress-wrap">
+      <div class="progress-meta"><span id="prog-life-lbl">0 / 0 完了</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-life" style="width:0%"></div></div>
+    </div>
+    <div class="section">
+      <div class="sec-head">生活習慣指導チェックリスト（全患者）</div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">塩分制限：&lt;6 g/日を指導</div><div class="check-note">塩分↓＋カリウム↑が基本スタンス（JSH）</div><div class="check-tags"><span class="tag tag-both">AHA／JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">カリウム強化：野菜・果物を増やす / カリウム系塩代替品（KCl混合塩）</div><div class="check-note">CKD stage 3b以上は高K血症に注意。KCl塩はAHA 2025で新推奨</div><div class="check-tags"><span class="tag tag-aha">AHA：KCl塩新規</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">飲酒制限：男性20〜30 ml EtOH/日以内、女性10〜20 ml/日以内</div><div class="check-tags"><span class="tag tag-both">AHA／JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">運動：中強度有酸素運動（速歩・水泳等）週150分以上</div><div class="check-note">過体重・肥満の場合は体重の5%以上の減少を目標に（AHA）</div><div class="check-tags"><span class="tag tag-both">AHA／JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">睡眠：6〜8時間/日を確保</div><div class="check-note">睡眠不足・睡眠時無呼吸は血圧上昇の要因（JSH 2025明記）</div><div class="check-tags"><span class="tag tag-jsh">JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">禁煙・受動喫煙回避</div><div class="check-tags"><span class="tag tag-both">AHA／JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">心理社会的ストレス評価・対処</div><div class="check-note">AHA 2025：精神社会的アプローチを明確に位置づけ</div><div class="check-tags"><span class="tag tag-aha">AHA強調</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">DASH食の導入を検討（野菜・果物・低脂肪乳製品中心）</div><div class="check-tags"><span class="tag tag-aha">AHA推奨</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: COMORBID ===== -->
+  <div id="tab-comorbid" class="hidden">
+    <div class="progress-wrap">
+      <div class="progress-meta"><span id="prog-comorbid-lbl">0 / 0 完了</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-comorbid" style="width:0%"></div></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">心不全</div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">Stage A（リスク因子のみ）：サイアザイド・RAS系薬を優先</div><div class="check-tags"><span class="tag tag-jsh">JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">HFrEF（Stage B以上）：ARNI / β遮断薬 / MRA / SGLT2阻害薬の4剤構成</div><div class="check-note">βはビソプロロールまたはカルベジロール</div><div class="check-tags"><span class="tag tag-both">AHA／JSH</span></div></div></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">慢性腎臓病（CKD）</div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">ACEI または ARB を第一選択（腎保護・アルブミン尿低減）</div><div class="check-note">DM+アルブミン尿合併CKDでは特に有用。開始4週でCr 30%以内上昇は許容（AHA）</div><div class="check-tags"><span class="tag tag-both">AHA／JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">eGFR &lt;30 → ループ利尿薬へ切り替え（サイアザイド効果低下）</div><div class="check-tags"><span class="tag tag-both">AHA／JSH</span></div></div></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">糖尿病（DM）</div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">ACEI/ARBを優先（Mortality改善：ACEI≥ARB）。SGLT2阻害薬も心腎保護</div><div class="check-tags"><span class="tag tag-jsh">JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">目標：SBP &lt;130 mmHg・DBP &lt;80 mmHg（AHA）、さらに&lt;120/80も奨励</div><div class="check-tags"><span class="tag tag-aha">AHA</span></div></div></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">脳卒中</div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">脳出血急性期：発症2時間以内に積極的降圧開始</div><div class="check-tags"><span class="tag tag-jsh">JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">SBP &lt;130管理で認知症リスク低減効果（AHA引用）</div><div class="check-tags"><span class="tag tag-aha">AHA</span></div></div></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">特殊状況</div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">ASO：βブロッカーは使用可能（禁忌ではない）</div><div class="check-tags"><span class="tag tag-both">AHA／JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">喘息 + β遮断薬：ビソプロロール（高選択性β1）を選択</div><div class="check-tags"><span class="tag tag-jsh">JSH</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">妊婦：ラベタロール / メチルドパ / ニフェジピン徐放 を選択</div><div class="check-note">禁忌：ACEI・ARB・MRA（AHA 2025でMRA追加）・ニトロプルシド</div><div class="check-tags"><span class="tag tag-aha">AHA：MRA禁忌追加</span></div></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-cb"></div><div class="check-body"><div class="check-label">重症高血圧（&gt;180/120）：標的臓器障害なければ外来で経口降圧薬の強化で対応</div><div class="check-note">AHA 2025：「hypertensive urgency」廃止→「severe hypertension」に統一</div><div class="check-tags"><span class="tag tag-aha">AHA新規</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: COMPARE ===== -->
+  <div id="tab-compare" class="hidden">
+    <div class="section">
+      <div class="sec-head">JSH 2025 と AHA/ACC 2025 の主な相違点</div>
+      <div class="card" style="overflow-x:auto">
+        <table class="cmp-table">
+          <tr><th style="width:26%">項目</th><th style="width:37%">JSH 2025（日本）</th><th style="width:37%">AHA/ACC 2025（米国）</th></tr>
+          <tr><td>高血圧の定義</td><td>≥130/80 mmHg（一元的）</td><td>Stage 1：≥130/80　Stage 2：≥140/90</td></tr>
+          <tr><td>家庭血圧目標</td><td>&lt;125/75 mmHg（重視）</td><td>&lt;130/80 mmHg</td></tr>
+          <tr><td>薬物療法目標</td><td>&lt;130/80 mmHg</td><td>&lt;130/80→可能なら&lt;120/80奨励</td></tr>
+          <tr><td>第一選択薬の重点</td><td>CCBを中心に</td><td>サイアザイド・CCB・ACEI/ARB均等。人種中立</td></tr>
+          <tr><td>Stage 2 初期治療</td><td>2剤を許容</td><td>2剤（単剤固定合剤）を強く推奨</td></tr>
+          <tr><td>CVDリスク評価</td><td>SCORE等でリスク層別</td><td>PREVENTスコア（10年リスク ≥7.5%が閾値）</td></tr>
+          <tr><td>UACR検査</td><td>高リスク例に推奨</td><td>全高血圧患者に必須（2025新規）</td></tr>
+          <tr><td>妊娠時追加禁忌</td><td>ACEI・ARB</td><td>ACEI・ARB・MRA・ニトロプルシド</td></tr>
+          <tr><td>治療抵抗性への対応</td><td>MRA追加・精査</td><td>MRA追加（eGFR≥45）＋腎デナベーション（RDN）新登場</td></tr>
+          <tr><td>チームケア</td><td>言及あり</td><td>Class I 推奨として明確化</td></tr>
+          <tr><td>重症高血圧の呼称</td><td>高血圧緊急症・切迫症</td><td>「severe hypertension」に統一（urgencyを廃止）</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: OUTPUT ===== -->
+  <div id="tab-output" class="hidden">
+    <div class="section">
+      <div class="chart-output">
+        <div class="chart-header">
+          <div class="chart-title">📋 カルテ記載テキスト</div>
+          <button class="btn-copy" id="copy-btn" onclick="copyToClipboard()">コピー</button>
+        </div>
+        <div class="chart-text" id="chart-text">患者情報・血圧を「患者情報・血圧」タブで入力すると、ここにカルテ貼り付け用テキストが生成されます。</div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="sec-head">チェックリスト完了状況サマリ</div>
+      <div id="checklist-summary" class="card" style="font-size:13px;color:var(--text2);line-height:2">
+        各タブでチェックを行うと、ここに完了状況が表示されます。
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .app -->
+
+<script>
+const TABS=['patient','drug','assess','life','comorbid','compare','output'];
+let activeTab='patient';
+
+function switchTab(t){
+  activeTab=t;
+  TABS.forEach(id=>{
+    document.getElementById('tab-'+id).classList.toggle('hidden',id!==t);
+  });
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    el.classList.toggle('active',TABS[i]===t);
+  });
+  updateProgress();
+  if(t==='output') generateOutput();
+}
+
+function toggleCheck(el){
+  el.classList.toggle('checked');
+  updateProgress();
+}
+
+function updateProgress(){
+  ['assess','life','comorbid'].forEach(tab=>{
+    const all=document.querySelectorAll('#tab-'+tab+' .check-item');
+    const done=document.querySelectorAll('#tab-'+tab+' .check-item.checked');
+    const pct=all.length>0?Math.round(done.length/all.length*100):0;
+    const fill=document.getElementById('prog-'+tab);
+    const lbl=document.getElementById('prog-'+tab+'-lbl');
+    if(fill) fill.style.width=pct+'%';
+    if(lbl) lbl.textContent=done.length+' / '+all.length+'　完了（'+pct+'%）';
+  });
+}
+
+/* ===== BP CALCULATION ===== */
+function avg(vals){
+  const v=vals.filter(x=>x&&!isNaN(x)&&x>0);
+  if(!v.length) return null;
+  return Math.round(v.reduce((a,b)=>a+b,0)/v.length);
+}
+
+function bpClass(s,d,isHome){
+  const sTarget=isHome?125:130;
+  const dTarget=isHome?75:80;
+  if(!s&&!d) return null;
+  if(s>=180||d>=120) return{cls:'bp-stage2',label:'重症高血圧（>180/120）— 緊急評価'};
+  if(s>=140||d>=90) return{cls:'bp-stage2',label:'Stage 2 高血圧（AHA）/ 高血圧（JSH）'};
+  if(s>=130||d>=80) return{cls:'bp-stage1',label:'Stage 1 高血圧（AHA）/ 高血圧（JSH）'};
+  if(s>=120&&d<80) return{cls:'bp-stage1',label:'Elevated BP（AHA）— 生活指導'};
+  return{cls:'bp-normal',label:'正常血圧（目標達成 ✓）'+(isHome?' [JSH目標 <125/75]':' [AHA目標 <130/80]')};
+}
+
+function updateBP(){
+  // CLINIC
+  const cas=+document.getElementById('clinic-s1').value||null;
+  const cad=+document.getElementById('clinic-d1').value||null;
+  const caEl=document.getElementById('clinic-avg-result');
+  if(cas||cad){
+    const bc=bpClass(cas,cad,false);
+    caEl.style.display='block';
+    caEl.className='bp-result '+bc.cls;
+    caEl.textContent=(cas||'?')+'/'+(cad||'?')+' mmHg — '+bc.label;
+  } else {caEl.style.display='none';}
+
+  // HOME - direct average
+  const has=+document.getElementById('home-avg-s').value||null;
+  const had=+document.getElementById('home-avg-d').value||null;
+  const haEl=document.getElementById('home-avg-result');
+  if(has||had){
+    const bh=bpClass(has,had,true);
+    haEl.style.display='block';
+    haEl.className='bp-result '+bh.cls;
+    haEl.textContent=(has||'?')+'/'+(had||'?')+' mmHg — '+bh.label;
+  } else {haEl.style.display='none';}
+
+  // Stage card
+  const sc=document.getElementById('bp-stage-card');
+  if(cas||cad||has||had){
+    sc.style.display='block';
+    let html='';
+    if(cas||cad){
+      const r=bpClass(cas,cad,false);
+      html+='<span style="font-weight:500">診察室：</span> '+(cas||'?')+'/'+(cad||'?')+' mmHg → <span style="color:'+(r.cls==='bp-normal'?'var(--accent)':r.cls==='bp-stage1'?'var(--amber)':'var(--warn)')+'">'+r.label+'</span><br>';
+    }
+    if(has||had){
+      const r=bpClass(has,had,true);
+      html+='<span style="font-weight:500">家庭血圧：</span> '+(has||'?')+'/'+(had||'?')+' mmHg → <span style="color:'+(r.cls==='bp-normal'?'var(--accent)':r.cls==='bp-stage1'?'var(--amber)':'var(--warn)')+'">'+r.label+'</span><br>';
+    }
+    // Difference hint
+    if(cas&&has&&cad&&had){
+      const diff=cas-has;
+      if(Math.abs(diff)>=15){
+        html+='<br><span style="color:var(--amber);font-size:12px">⚠️ 診察室と家庭血圧の差が'+(Math.abs(diff))+' mmHg — 白衣高血圧または仮面高血圧を考慮</span>';
+      }
+    }
+    document.getElementById('bp-stage-detail').innerHTML=html;
+  } else {sc.style.display='none';}
+
+  return {cas,cad,has,had};
+}
+
+/* ===== DRUG RECOMMENDATION ===== */
+function updateDrugs(bpData){
+  const comorbid=document.getElementById('pt-comorbid').value;
+  const egfr=+document.getElementById('pt-egfr').value;
+  const age=+document.getElementById('pt-age').value;
+  const {cas,cad}=bpData||{};
+
+  // Strategy
+  let stratText='';
+  let stratClass='alert-info';
+  if(cas>=180||cad>=120){
+    stratText='🚨 <strong>重症高血圧</strong>（>180/120 mmHg）：標的臓器障害の有無を速やかに評価。障害がなければ外来で経口降圧薬の開始・強化。障害ありの場合は緊急対応。';
+    stratClass='alert-warn';
+  } else if(cas>=140||cad>=90){
+    stratText='📌 <strong>Stage 2 高血圧</strong>（≥140/90）：即座に薬物療法を開始。<strong>2剤の単剤固定合剤（SPC）</strong>での開始が推奨（AHA 2025）。2〜3か月（できれば1か月）以内に目標達成を目指す（JSH）。';
+    stratClass='alert-amber';
+  } else if(cas>=130||cad>=80){
+    stratText='📌 <strong>Stage 1 高血圧</strong>（130〜139/80〜89）：CVD既往・DM・CKD・PREVENT≥7.5% → 即薬物療法。低リスクの場合 → 3〜6か月の生活指導後も未達成なら薬物療法（AHA 2025）。';
+    stratClass='alert-amber';
+  } else if(cas||cad){
+    stratText='✅ <strong>目標血圧達成</strong>：現行治療を維持。生活習慣指導を継続。';
+    stratClass='alert-green';
+  } else {
+    stratText='血圧を入力してください。';
+  }
+  document.getElementById('drug-strategy-box').innerHTML=stratText;
+  document.getElementById('drug-strategy-box').className=stratClass;
+
+  // Drug cards
+  const drugs=[
+    {name:'CCB（DHP）',detail:'アムロジピン等<br>浮腫に注意',rec:'recommended',badge:'第一選択',show:true},
+    {name:'ACEI / ARB',detail:'DM・CKD・CADに特に有用<br>開始後2〜4週でK・腎機能確認',rec: comorbid==='dm'||comorbid==='ckd'||comorbid==='cad'?'recommended':'consider',badge: comorbid==='dm'||comorbid==='ckd'||comorbid==='cad'?'特に推奨':'第一選択候補',show: comorbid!=='preg'},
+    {name:'サイアザイド',detail:'トリクロルメチアジド等<br>eGFR<30では効果↓',rec: egfr>0&&egfr<30?'caution':'recommended',badge: egfr>0&&egfr<30?'eGFR<30注意':'第一選択',show: comorbid!=='preg'},
+    {name:'βブロッカー',detail:'ビソプロロール / カルベジロール<br>心疾患・頻脈に',rec: comorbid==='hf'||comorbid==='cad'||comorbid==='af'?'recommended':'consider',badge: comorbid==='hf'||comorbid==='cad'||comorbid==='af'?'特に推奨':'考慮',show: comorbid!=='preg'},
+    {name:'MRA',detail:'スピロノラクトン等<br>高K注意・治療抵抗性に',rec: comorbid==='hf'?'recommended':'consider',badge: comorbid==='hf'?'HFrEFに推奨':'治療抵抗性に',show: comorbid!=='preg'&&comorbid!=='ckd'},
+    {name:'ループ利尿薬',detail:'フロセミド等<br>eGFR<30 / 心不全に',rec: (egfr>0&&egfr<30)||comorbid==='hf'?'recommended':'consider',badge: (egfr>0&&egfr<30)||comorbid==='hf'?'特に推奨':'考慮',show:true},
+    {name:'ARNI',detail:'サクビトリル/バルサルタン<br>HFrEFで積極使用',rec: comorbid==='hf'?'recommended':'caution',badge: comorbid==='hf'?'HFrEFに推奨':'高血圧単独は第2選択外（JSH）',show:true},
+    {name:'妊婦用薬剤',detail:'ラベタロール<br>メチルドパ<br>ニフェジピン徐放',rec:'recommended',badge:'妊婦第一選択',show:comorbid==='preg'},
+  ];
+
+  let html='';
+  drugs.filter(d=>d.show).forEach(d=>{
+    const bc=d.rec==='recommended'?'badge-rec':d.rec==='consider'?'badge-con':'badge-cau';
+    html+=`<div class="drug-card ${d.rec}"><div class="drug-badge ${bc}">${d.badge}</div><div class="drug-card-name">${d.name}</div><div class="drug-card-detail">${d.detail}</div></div>`;
+  });
+  document.getElementById('drug-grid').innerHTML=html;
+
+  // Warnings
+  let warn='';
+  if(comorbid==='preg') warn+='<div class="alert-warn">🚫 妊婦禁忌：ACEI・ARB・MRA・ニトロプルシド（AHA 2025でMRAを追加）</div>';
+  if(comorbid==='ckd') warn+='<div class="alert-amber">⚠️ CKD：エプレレノンは中等度腎障害+蛋白尿DM で禁忌。eGFR<30ではサイアザイド効果低下→ループへ</div>';
+  warn+='<div class="alert-amber">⚠️ ACEI/ARB + MRA 併用：高カリウム血症リスク</div>';
+  warn+='<div class="alert-amber">⚠️ ACEI/ARB + 利尿薬 + NSAIDs の3剤：急性腎障害リスク大</div>';
+  warn+='<div class="alert-info">ℹ️ 非DHP（ベラパミル・ジルチアゼム）：CHF・Ⅱ度以上AVb・SSS では禁忌</div>';
+  if(comorbid==='asthma') warn+='<div class="alert-info">ℹ️ 喘息：β遮断薬使用時はビソプロロール（高選択性β1）を選択</div>';
+  document.getElementById('drug-warnings').innerHTML=warn;
+}
+
+/* ===== CHART OUTPUT ===== */
+function generateOutput(){
+  const age=document.getElementById('pt-age').value;
+  const sex=document.getElementById('pt-sex').value;
+  const comorbid=document.getElementById('pt-comorbid').options[document.getElementById('pt-comorbid').selectedIndex].text;
+  const egfr=document.getElementById('pt-egfr').value;
+  const memo=document.getElementById('pt-memo').value;
+
+  const {cas,cad,has,had}=calcBPValues();
+  const now=new Date();
+  const dateStr=now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日';
+
+  let stageStr='';
+  if(cas||cad){
+    if(cas>=180||cad>=120) stageStr='重症高血圧（>180/120 mmHg）';
+    else if(cas>=140||cad>=90) stageStr='Stage 2 高血圧（≥140/90 mmHg）';
+    else if(cas>=130||cad>=80) stageStr='Stage 1 高血圧（130〜139/80〜89 mmHg）';
+    else if(cas>=120&&cad<80) stageStr='Elevated BP（正常高値）';
+    else stageStr='正常血圧（目標達成）';
+  }
+
+  let homeStageStr='';
+  if(has||had){
+    if(has>=125||had>=75) homeStageStr='目標未達（JSH目標 <125/75 mmHg）';
+    else homeStageStr='目標達成（JSH目標 <125/75 mmHg）';
+  }
+
+  // Checklist results
+  const assessChecked=[...document.querySelectorAll('#tab-assess .check-item.checked')].map(el=>el.querySelector('.check-label').textContent.trim());
+  const lifeChecked=[...document.querySelectorAll('#tab-life .check-item.checked')].map(el=>el.querySelector('.check-label').textContent.trim());
+  const comorbidChecked=[...document.querySelectorAll('#tab-comorbid .check-item.checked')].map(el=>el.querySelector('.check-label').textContent.trim());
+
+  let text=`【高血圧外来記録】${dateStr}
+━━━━━━━━━━━━━━━━━━━━━━━━
+■ 患者情報
+`;
+  if(age) text+=`　年齢：${age}歳`;
+  if(sex) text+=`　性別：${sex}`;
+  if(age||sex) text+='\n';
+  if(comorbid&&comorbid!='なし') text+=`　主な合併症：${comorbid}\n`;
+  if(egfr) text+=`　eGFR：${egfr} mL/min/1.73m²\n`;
+  if(memo) text+=`　備考：${memo}\n`;
+
+  text+=`\n■ 血圧記録\n`;
+  if(cas||cad){
+    text+=`　【診察室血圧】平均 ${cas||'?'}/${cad||'?'} mmHg`;
+    if(stageStr) text+=` → ${stageStr}`;
+    text+='\n';
+  }
+  if(has||had){
+    text+=`　【家庭血圧】  平均 ${has||'?'}/${had||'?'} mmHg`;
+    if(homeStageStr) text+=` → ${homeStageStr}`;
+    text+='\n';
+  }
+  if(cas&&has){
+    const diff=cas-has;
+    if(Math.abs(diff)>=15){
+      text+=`　　⚠ 診察室-家庭血圧差：${diff} mmHg（白衣高血圧/仮面高血圧を考慮）\n`;
+    }
+  }
+
+  // Treatment target
+  text+=`\n■ 目標血圧\n`;
+  text+=`　診察室 <130/80 mmHg（JSH 2025）/ 可能なら <120/80 mmHg（AHA 2025）\n`;
+  if(has||had) text+=`　家庭血圧 <125/75 mmHg（JSH 2025）\n`;
+
+  // Drug section
+  text+=`\n■ 治療薬方針\n`;
+  const comorbidVal=document.getElementById('pt-comorbid').value;
+  const eGFRval=+egfr;
+  if(comorbidVal==='dm'||comorbidVal==='ckd') text+=`　第一選択：ACEI または ARB（DM/CKD合併）\n`;
+  else if(comorbidVal==='hf') text+=`　HFrEF：ARNI / β遮断薬 / MRA / SGLT2阻害薬の4剤構成\n`;
+  else if(comorbidVal==='preg') text+=`　妊婦：ラベタロール / メチルドパ / ニフェジピン徐放。ACEI/ARB/MRA禁忌\n`;
+  else if(comorbidVal==='cad') text+=`　第一選択：ACEI（CAD合併）+ CCB/βを検討\n`;
+  else text+=`　第一選択（JSH Group 1）：CCB / ACEI / ARB / サイアザイド\n`;
+  if(eGFRval>0&&eGFRval<30) text+=`　⚠ eGFR<30：サイアザイド→ループ利尿薬へ変更を検討\n`;
+  if(cas>=140||cad>=90) text+=`　Stage 2のため2剤併用（単剤固定合剤）を考慮（AHA 2025推奨）\n`;
+
+  // Checklists
+  if(assessChecked.length){
+    text+=`\n■ 評価・診断チェック済み（${assessChecked.length}件）\n`;
+    assessChecked.forEach(t=>{ text+=`　✓ ${t}\n`; });
+  }
+  if(lifeChecked.length){
+    text+=`\n■ 生活指導実施済み（${lifeChecked.length}件）\n`;
+    lifeChecked.forEach(t=>{ text+=`　✓ ${t}\n`; });
+  }
+  if(comorbidChecked.length){
+    text+=`\n■ 合併症別対応チェック済み（${comorbidChecked.length}件）\n`;
+    comorbidChecked.forEach(t=>{ text+=`　✓ ${t}\n`; });
+  }
+
+  text+=`\n━━━━━━━━━━━━━━━━━━━━━━━━\n参照：JSH 2025 / AHA/ACC 2025 高血圧ガイドライン`;
+
+  document.getElementById('chart-text').textContent=text;
+
+  // Summary
+  const aAll=document.querySelectorAll('#tab-assess .check-item').length;
+  const aDone=document.querySelectorAll('#tab-assess .check-item.checked').length;
+  const lAll=document.querySelectorAll('#tab-life .check-item').length;
+  const lDone=document.querySelectorAll('#tab-life .check-item.checked').length;
+  const cAll=document.querySelectorAll('#tab-comorbid .check-item').length;
+  const cDone=document.querySelectorAll('#tab-comorbid .check-item.checked').length;
+  document.getElementById('checklist-summary').innerHTML=
+    `評価・診断：${aDone} / ${aAll}<br>生活指導：${lDone} / ${lAll}<br>合併症別：${cDone} / ${cAll}`;
+}
+
+function calcBPValues(){
+  const cas=+document.getElementById('clinic-s1').value||null;
+  const cad=+document.getElementById('clinic-d1').value||null;
+  const has=+document.getElementById('home-avg-s').value||null;
+  const had=+document.getElementById('home-avg-d').value||null;
+  return {cas,cad,has,had};
+}
+
+function updateAll(){
+  const bpData=updateBP();
+  updateDrugs(bpData);
+  if(activeTab==='output') generateOutput();
+}
+
+function copyToClipboard(){
+  const text=document.getElementById('chart-text').textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.getElementById('copy-btn');
+    btn.textContent='✓ コピー済み';
+    btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='コピー';btn.classList.remove('copied');},2000);
+  });
+}
+
+function resetAll(){
+  // patient fields
+  ['pt-age','pt-egfr','pt-memo'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pt-sex').value='';
+  document.getElementById('pt-comorbid').value='none';
+  // BP fields
+  ['clinic-s1','clinic-d1','home-avg-s','home-avg-d'].forEach(id=>document.getElementById(id).value='');
+  // checklist
+  document.querySelectorAll('.check-item').forEach(el=>el.classList.remove('checked'));
+  document.getElementById('bp-stage-card').style.display='none';
+  document.getElementById('clinic-avg-result').style.display='none';
+  document.getElementById('home-avg-result').style.display='none';
+  document.getElementById('drug-strategy-box').innerHTML='患者情報・血圧を入力すると治療方針が表示されます';
+  document.getElementById('drug-strategy-box').className='alert-info';
+  document.getElementById('drug-grid').innerHTML='';
+  document.getElementById('drug-warnings').innerHTML='';
+  document.getElementById('chart-text').textContent='患者情報・血圧を「患者情報・血圧」タブで入力すると、ここにカルテ貼り付け用テキストが生成されます。';
+  updateProgress();
+  switchTab('patient');
+}
+
+// init
+updateAll();
+</script>
+</body>
+</html>
